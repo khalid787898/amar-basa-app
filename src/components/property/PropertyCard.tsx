@@ -11,11 +11,11 @@ interface PropertyCardProps {
 }
 
 export function PropertyCard({ listing }: PropertyCardProps) {
-  const image = placeholderImages.find(p => p.id === listing.imageIds[0]);
+  const image = listing.imageIds?.length > 0 ? placeholderImages.find(p => p.id === listing.imageIds[0]) : null;
 
   return (
     <Card className="flex flex-col overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl">
-      <Link href={`/listing/${listing.id}`} className="block">
+      <Link href={`/listing/${listing.id}`} className="flex flex-col flex-grow">
         <CardHeader className="p-0">
           <div className="relative h-56 w-full">
             {image ? (

@@ -4,13 +4,14 @@ export type PropertyType = 'apartment' | 'house' | 'mess';
 
 export interface Listing {
   id: string;
+  userId: string;
   title: string;
   description: string;
   location: {
     city: string;
     area: string;
-    neighborhood: string;
     address: string;
+    neighborhood?: string;
   };
   price: number;
   bedrooms: number;
@@ -18,7 +19,7 @@ export interface Listing {
   propertyType: PropertyType;
   amenities: Amenity[];
   imageIds: string[];
-  owner: {
+  owner?: {
     name: string;
     email: string;
     phone: string;
