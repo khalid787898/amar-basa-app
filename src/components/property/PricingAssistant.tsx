@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormState } from 'react-dom';
+import { useActionState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,7 +17,7 @@ const initialState = {
 };
 
 export function PricingAssistant() {
-  const [state, formAction] = useFormState(suggestOptimalPricingAction, initialState);
+  const [state, formAction] = useActionState(suggestOptimalPricingAction, initialState);
 
   const SubmitButton = ({ pending }: { pending: boolean }) => (
     <Button type="submit" disabled={pending} className="w-full">
