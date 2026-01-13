@@ -1,3 +1,58 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-image",
+      "description": "A modern, bright living room.",
+      "imageUrl": "https://images.unsplash.com/photo-1650894622076-e09ab837c502?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bW9kZXJuJTIwaW50ZXJpb3J8ZW58MHx8fHwxNzY4MTk5ODI5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "modern interior"
+    },
+    {
+      "id": "listing-1-a",
+      "description": "Living room of a modern apartment.",
+      "imageUrl": "https://images.unsplash.com/photo-1568760649164-794833a3e826?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxhcGFydG1lbnQlMjBsaXZpbmd8ZW58MHx8fHwxNzY4MjA5MzE4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "apartment living"
+    },
+    {
+      "id": "listing-1-b",
+      "description": "Kitchen of a modern apartment.",
+      "imageUrl": "https://images.unsplash.com/photo-1682888813913-e13f18692019?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxtb2Rlcm4lMjBraXRjaGVufGVufDB8fHx8MTc2ODI2OTYxMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "modern kitchen"
+    },
+    {
+      "id": "listing-1-c",
+      "description": "Bedroom of a modern apartment.",
+      "imageUrl": "https://images.unsplash.com/photo-1622429420441-60dd67f737a6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjb3p5JTIwYmVkcm9vbXxlbnwwfHx8fDE3NjgyNjk2MTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cozy bedroom"
+    },
+    {
+      "id": "listing-2-a",
+      "description": "Exterior of a suburban house.",
+      "imageUrl": "https://images.unsplash.com/photo-1625603736199-775425d2890a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzdWJ1cmJhbiUyMGhvdXNlfGVufDB8fHx8MTc2ODI0Njg0MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "suburban house"
+    },
+    {
+      "id": "listing-2-b",
+      "description": "Garden of a suburban house.",
+      "imageUrl": "https://images.unsplash.com/photo-1534710961216-75c88202f43e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxncmVlbiUyMGdhcmRlbnxlbnwwfHx8fDE3NjgyMzAyOTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "green garden"
+    },
+    {
+      "id": "listing-3-a",
+      "description": "Shared room in a student mess.",
+      "imageUrl": "https://images.unsplash.com/photo-1549675584-4d159a8fb92d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZG9ybSUyMHJvb218ZW58MHx8fHwxNzY4MzE1MjAyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "dorm room"
+    },
+    {
+      "id": "listing-4-a",
+      "description": "A chic downtown loft.",
+      "imageUrl": "https://images.unsplash.com/photo-1505873242700-f289a29e1e0f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsb2Z0JTIwYXBhcnRtZW50fGVufDB8fHx8MTc2ODIxMDc5Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "loft apartment"
+    },
+    {
+      "id": "listing-5-a",
+      "description": "Cozy single room for rent",
+      "imageUrl": "https://images.unsplash.com/photo-1565802525957-d818c100d6e8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c2luZ2xlJTIwcm9vbXxlbnwwfHx8fDE3NjgzMTUyMDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "single room"
+    }
+  ]
 }

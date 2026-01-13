@@ -1,0 +1,26 @@
+export type Amenity = 'wifi' | 'ac' | 'parking' | 'washing_machine' | 'balcony' | 'geyser';
+
+export type PropertyType = 'apartment' | 'house' | 'mess';
+
+export interface Listing {
+  id: string;
+  title: string;
+  description: string;
+  location: {
+    city: string;
+    area: string;
+    neighborhood: string;
+    address: string;
+  };
+  price: number;
+  bedrooms: number;
+  bathrooms: number;
+  propertyType: PropertyType;
+  amenities: Amenity[];
+  imageIds: string[];
+  owner: {
+    name: string;
+    email: string;
+    phone: string;
+  };
+}
