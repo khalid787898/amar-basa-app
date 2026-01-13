@@ -1,0 +1,208 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Amar Basa application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the user."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the user."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName"
+      ]
+    },
+    "PropertyListings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PropertyListings",
+      "type": "object",
+      "description": "Represents a property listing in the Amar Basa application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the property listing."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N PropertyListings)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the property listing."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the property."
+        },
+        "propertyType": {
+          "type": "string",
+          "description": "Type of property (e.g., house, apartment, mess)."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the property."
+        },
+        "city": {
+          "type": "string",
+          "description": "City where the property is located."
+        },
+        "area": {
+          "type": "string",
+          "description": "Area or neighborhood where the property is located."
+        },
+        "rent": {
+          "type": "number",
+          "description": "Monthly rent for the property."
+        },
+        "amenities": {
+          "type": "array",
+          "description": "List of amenities offered by the property.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "imageUrls": {
+          "type": "array",
+          "description": "URLs of images associated with the property.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "description",
+        "propertyType",
+        "address",
+        "city",
+        "area",
+        "rent"
+      ]
+    },
+    "ContactMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ContactMessage",
+      "type": "object",
+      "description": "Represents a contact message between users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the contact message."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ContactMessage as sender)"
+        },
+        "receiverId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ContactMessage as receiver)"
+        },
+        "propertyListingId": {
+          "type": "string",
+          "description": "Reference to PropertyListings. (Relationship: PropertyListings 1:N ContactMessage)"
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the message was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "senderId",
+        "receiverId",
+        "propertyListingId",
+        "message",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Accessible only to the user themselves.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/propertyListings/{propertyListingId}",
+        "definition": {
+          "entityName": "PropertyListings",
+          "schema": {
+            "$ref": "#/backend/entities/PropertyListings"
+          },
+          "description": "Stores property listings with denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "propertyListingId",
+              "description": "The unique identifier of the property listing."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/contactMessages/{contactMessageId}",
+        "definition": {
+          "entityName": "ContactMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ContactMessage"
+          },
+          "description": "Stores contact messages between users with denormalized 'senderId' and 'receiverId' for authorization independence.",
+          "params": [
+            {
+              "name": "contactMessageId",
+              "description": "The unique identifier of the contact message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to provide a secure, scalable, and easily maintainable data model for the Amar Basa application, adhering to the principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs. It leverages denormalization to avoid hierarchical authorization dependencies and structural segregation to simplify security rules.\n\n1.  **Users Collection (`/users/{userId}`):** Stores user profiles. This is private data, accessible only to the user themselves.  The path-based ownership (`/users/{userId}`) simplifies security rules.\n\n2.  **Property Listings Collection (`/propertyListings/{propertyListingId}`):** Stores property listing information. Each listing includes a `userId` field indicating the owner. This enables simple ownership-based rules.  To achieve Authorization Independence (Strategy A), the `userId` is stored directly within the document, avoiding the need to `get()` the user document to determine ownership.\n\n3.  **Contact Messages Collection (`/contactMessages/{contactMessageId}`):** Stores contact messages between users. Each message includes `senderId`, `receiverId`, and `propertyListingId`. This design facilitates direct queries for messages between specific users and regarding specific property listings.  Security rules can then easily ensure that only the sender and receiver can access the message, and that the message pertains to a listing they are authorized to interact with.  Authorization Independence is achieved by storing both `senderId` and `receiverId` directly in the message document.\n\n**Authorization Independence (Strategy A):**\n\n*   The `propertyListings` collection stores the `userId` directly in each document, eliminating the need to fetch user data for authorization.\n*   The `contactMessages` collection stores both `senderId` and `receiverId` within each document, also eliminating the need for additional `get()` operations.\n\n**QAPs (Rules are not Filters):**\n\n*   The structure enables secure `list` operations by segregating data based on ownership.  For example, a user can securely list their own property listings from `/propertyListings` where `userId == request.auth.uid`.\n\nThis structure promotes clear and maintainable security rules while adhering to the core design principles."
+  }
+}

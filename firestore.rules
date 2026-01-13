@@ -1,0 +1,127 @@
+/**
+ * This ruleset enforces a security model for the Amar Basa application with three distinct access patterns:
+ * 1. User-Private Data: User profiles in the `/users` collection are strictly private. Only the authenticated user matching the document ID can read or write their own profile.
+ * 2. Public Read, Owned Write: Property listings in `/propertyListings` are publicly readable by anyone, but can only be created, updated, or deleted by the authenticated owner of the listing.
+ * 3. Shared Private Data: Contact messages in `/contactMessages` are private and can only be read by the sender or the receiver of the message.
+ *
+ * Core Philosophy:
+ * The rules prioritize strong authorization by default. Data is only accessible if an explicit rule grants permission. The model favors denormalization of ownership data (e.g., `userId`, `senderId`, `receiverId`) directly onto documents to create fast, simple, and non-recursive security checks.
+ *
+ * Data Structure:
+ * The data is organized into three top-level collections: `/users`, `/propertyListings`, and `/contactMessages`. This flat structure prevents complex hierarchical rule dependencies and improves query performance.
+ *
+ * Key Security Decisions:
+ * - User and Message Listing is Disallowed: To protect user privacy, it is not possible to list all documents in the `/users` or `/contactMessages` collections. Client applications must use specific queries that are supported by these rules (e.g., querying for messages where the current user is the sender or receiver).
+ * - Immutability of Ownership: Once a document is created, its core ownership fields (e.g., a user's `id`, a listing's `userId`) cannot be changed. This prevents users from re-assigning documents to others.
+ * - Flexible Data Shapes: In this prototyping stage, the rules do not validate the specific schema of the data (e.g., data types, required fields). The focus is solely on enforcing authorization.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----------------------------------------------------------------------
+    // Helper Functions
+    // ----------------------------------------------------------------------
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the primary function for enforcing document ownership.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if a document exists AND the current user is the owner.
+     * Used for safe update and delete operations to prevent modifying non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // ----------------------------------------------------------------------
+    // User Profiles (/users)
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description
+     *   Manages user profiles. A user can create, read, update, and delete ONLY
+     *   their own profile document. Listing all users is forbidden for privacy.
+     * @path /users/{userId}
+     * @allow (get) A signed-in user (`auth.uid: 'user123'`) reads their own document at `/users/user123`.
+     * @allow (create) A new user (`auth.uid: 'user123'`) creates their profile at `/users/user123`.
+     * @deny (get) A user (`auth.uid: 'user456'`) tries to read a document at `/users/user123`.
+     * @deny (list) Any user tries to list all documents in the `/users` collection.
+     * @principle Restricts access to a user's own data tree.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    // ----------------------------------------------------------------------
+    // Property Listings (/propertyListings)
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description
+     *   Manages property listings. Anyone (including unauthenticated users) can
+     *   read property listings. However, only the authenticated owner can create,
+     *   update, or delete their own listings.
+     * @path /propertyListings/{propertyListingId}
+     * @allow (list) An anonymous user lists all documents in `/propertyListings`.
+     * @allow (create) A signed-in user (`auth.uid: 'user123'`) creates a new listing with `userId: 'user123'`.
+     * @deny (update) A user (`auth.uid: 'user456'`) tries to update a listing owned by 'user123'.
+     * @deny (create) A user (`auth.uid: 'user123'`) creates a listing but sets the `userId` field to 'user456'.
+     * @principle Enforces document ownership for writes while allowing public reads.
+     */
+    match /propertyListings/{propertyListingId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(resource.data.userId);
+    }
+
+    // ----------------------------------------------------------------------
+    // Contact Messages (/contactMessages)
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description
+     *   Manages private messages between users. Only the sender or receiver can read a message.
+     *   Any signed-in user can create a message, but they must be the sender.
+     *   Messages are immutable; they cannot be updated or deleted.
+     * @path /contactMessages/{contactMessageId}
+     * @allow (get) A message sender (`auth.uid: 'sender123'`) reads a message they sent.
+     * @allow (get) A message receiver (`auth.uid: 'receiver456'`) reads a message they received.
+     * @deny (get) A third party (`auth.uid: 'other789'`) tries to read a message between 'sender123' and 'receiver456'.
+     * @deny (list) Any user tries to list all documents in the `/contactMessages` collection.
+     * @principle Restricts access to a defined set of collaborators (sender and receiver).
+     */
+    match /contactMessages/{contactMessageId} {
+      /**
+       * Checks if the current user is either the sender or receiver of the message.
+       */
+      function isParticipant() {
+        return request.auth.uid == resource.data.senderId || request.auth.uid == resource.data.receiverId;
+      }
+
+      allow get: if isSignedIn() && isParticipant();
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
