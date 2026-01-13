@@ -18,7 +18,7 @@ export interface Listing {
   bathrooms: number;
   propertyType: PropertyType;
   amenities: Amenity[];
-  imageIds: string[];
+  imageIds: string[]; // Kept for consistency, but will be empty for now
   owner?: {
     name: string;
     email: string;
