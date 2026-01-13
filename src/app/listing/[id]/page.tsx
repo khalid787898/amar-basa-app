@@ -1,13 +1,18 @@
+'use client';
+
 import { sampleListings } from '@/lib/data';
-import { notFound } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import { ImageGallery } from '@/components/property/ImageGallery';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { MapPin, BedDouble, Bath, Wifi, Wind, Car, WashingMachine, RectangleVertical, Droplets, Phone, Mail } from 'lucide-react';
-import type { Amenity } from '@/lib/types';
+import type { Amenity, Listing as ListingType } from '@/lib/types';
 import Link from 'next/link';
+import { FirebaseClientProvider, useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const amenityIcons: Record<Amenity, React.ElementType> = {
   wifi: Wifi,
@@ -27,20 +32,48 @@ const amenityLabels: Record<Amenity, string> = {
     geyser: 'Geyser',
 };
 
+function ListingPageContent({ params }: { params: { id: string } }) {
+  const firestore = useFirestore();
+  const listingRef = useMemoFirebase(() => doc(firestore, 'propertyListings', params.id), [firestore, params.id]);
+  const { data: listing, isLoading, error } = useDoc<ListingType>(listingRef);
+  const { user: currentUser } = useUser();
 
-export default function ListingPage({ params }: { params: { id: string } }) {
-  const listing = sampleListings.find((l) => l.id === params.id);
+  const router = useRouter();
+
+  if (isLoading) {
+    return (
+       <div className="container mx-auto px-4 py-8">
+        <Skeleton className="h-[50vh] w-full rounded-lg" />
+        <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
+          <div className="md:col-span-2 space-y-6">
+            <Skeleton className="h-16 w-3/4" />
+            <Skeleton className="h-8 w-1/2" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+          <div className="md:col-span-1">
+             <Skeleton className="h-48 w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!listing) {
     notFound();
   }
-
-  // A placeholder for user authentication status
-  const isAuthenticated = false;
+  
+  const isAuthenticated = !!currentUser;
+  
+  // Fake owner data for now, will connect to users collection later
+  const owner = {
+    name: 'Property Owner',
+    email: 'owner@example.com',
+    phone: '+8801xxxxxxxxx'
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <ImageGallery imageIds={listing.imageIds} />
+      <ImageGallery imageIds={listing.imageIds || []} />
 
       <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
         <div className="md:col-span-2">
@@ -83,11 +116,11 @@ export default function ListingPage({ params }: { params: { id: string } }) {
                 <h3 className="text-xl font-semibold">Amenities</h3>
                 <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
                   {listing.amenities.map((amenity) => {
-                    const Icon = amenityIcons[amenity];
+                    const Icon = amenityIcons[amenity as Amenity];
                     return (
                       <div key={amenity} className="flex items-center gap-2">
-                        <Icon className="h-5 w-5 text-primary" />
-                        <span>{amenityLabels[amenity]}</span>
+                       {Icon && <Icon className="h-5 w-5 text-primary" />}
+                        <span>{amenityLabels[amenity as Amenity]}</span>
                       </div>
                     );
                   })}
@@ -105,14 +138,14 @@ export default function ListingPage({ params }: { params: { id: string } }) {
             <CardContent>
               {isAuthenticated ? (
                 <div className="space-y-4">
-                    <p className="font-semibold text-lg">{listing.owner.name}</p>
+                    <p className="font-semibold text-lg">{owner.name}</p>
                     <div className="flex items-center gap-3">
                         <Mail className="h-5 w-5 text-muted-foreground"/>
-                        <a href={`mailto:${listing.owner.email}`} className="text-primary hover:underline">{listing.owner.email}</a>
+                        <a href={`mailto:${owner.email}`} className="text-primary hover:underline">{owner.email}</a>
                     </div>
                     <div className="flex items-center gap-3">
                         <Phone className="h-5 w-5 text-muted-foreground"/>
-                        <a href={`tel:${listing.owner.phone}`} className="text-primary hover:underline">{listing.owner.phone}</a>
+                        <a href={`tel:${owner.phone}`} className="text-primary hover:underline">{owner.phone}</a>
                     </div>
                     <Button className="w-full">Send Message</Button>
                 </div>
@@ -130,4 +163,12 @@ export default function ListingPage({ params }: { params: { id: string } }) {
       </div>
     </div>
   );
+}
+
+export default function ListingPage({ params }: { params: { id: string } }) {
+  return (
+    <FirebaseClientProvider>
+      <ListingPageContent params={params} />
+    </FirebaseClientProvider>
+  )
 }
